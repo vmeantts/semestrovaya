@@ -1,0 +1,202 @@
+#include <iostream>
+#include <string>
+#include <fstream>
+
+using namespace std;
+
+
+
+// структура автомобиля
+struct car {
+    string brand;      // марка
+    int year;          // год выпуска
+    float price;       // цена
+    bool isAutomatic;  // автомат или механика
+};
+
+
+
+// функция вывода списка
+void print(car* cars, int size) {
+
+    if (size == 0) {
+        cout << "список пуст.\n";
+        return;
+    }
+
+    for (int i = 0; i < size; i++) {
+        cout << i + 1 << ". ";
+        cout << "марка: " << cars[i].brand << ", ";
+        cout << "год выпуска: " << cars[i].year << ", ";
+        cout << "цена: " << cars[i].price << " руб., ";
+        cout << "коробка: " << (cars[i].isAutomatic ? "автомат" : "механика") << endl;
+    }
+}
+
+
+
+// функция добавления автомобиля
+void add(car*& cars, int& size) {
+
+    car* newcars = new car[size + 1];
+
+    for (int i = 0; i < size; i++) {
+        newcars[i] = cars[i];
+    }
+
+    cout << "введите марку: ";
+    cin >> newcars[size].brand;
+
+    cout << "введите год выпуска: ";
+    cin >> newcars[size].year;
+
+    cout << "введите цену: ";
+    cin >> newcars[size].price;
+
+    cout << "автомат? (1 - да, 0 - нет): ";
+    cin >> newcars[size].isAutomatic;
+
+    delete[] cars;
+    cars = newcars;
+    size++;
+}
+
+
+
+// функция удаления автомобиля
+void del(car*& cars, int& size) {
+
+    if (size == 0) {
+        cout << "список пуст.\n";
+        return;
+    }
+
+    int index;
+    cout << "введите номер элемента для удаления: ";
+    cin >> index;
+
+    if (index < 1 || index > size) {
+        cout << "номера не существует.\n";
+        return;
+    }
+
+    car* newcars = new car[size - 1];
+    for (int i = 0, j = 0; i < size; i++) {
+        if (i != index - 1) {
+            newcars[j] = cars[i];
+            j++;
+        }
+    }
+
+    delete[] cars;
+    cars = newcars;
+    size--;
+}
+
+
+
+// функция очистки списка
+void clear(car*& cars, int& size) {
+    delete[] cars;
+    cars = nullptr;
+    size = 0;
+    cout << "список очищен.\n";
+}
+
+
+// функция сохранения в файл
+void save(car* cars, int size) {
+
+    ofstream file("cars.txt");
+
+    if (!file.is_open()) {
+        cout << "не удалось открыть файл для записи.\n";
+        return;
+    }
+
+
+    file << size << endl;
+    for (int i = 0; i < size; i++) {
+        file << cars[i].brand << endl;
+        file << cars[i].year << endl;
+        file << cars[i].price << endl;
+        file << cars[i].isAutomatic << endl;
+    }
+
+
+    file.close();
+    cout << "Список сохранён в файл.\n";
+}
+
+
+
+// функция загрузки из файла
+void load(car*& cars, int& size) {
+
+    ifstream file("cars.txt");
+
+    if (!file.is_open()) {
+        cout << "файл не найден.\n";
+        return;
+    }
+
+    delete[] cars;
+
+    file >> size;
+    cars = new car[size];
+
+    for (int i = 0; i < size; i++) {
+        file >> cars[i].brand;
+        file >> cars[i].year;
+        file >> cars[i].price;
+        file >> cars[i].isAutomatic;
+    }
+
+    file.close();
+    cout << "список загружен из файла.\n";
+}
+
+
+
+int main() {
+
+    setlocale(LC_ALL, "RU");
+
+    car* cars = nullptr;
+    int size = 0;
+    int choice;
+
+
+    do {
+        cout << "\nменю:\n";
+        cout << "1. вывести список\n";
+        cout << "2. добавить автомобиль\n";
+        cout << "3. удалить автомобиль\n";
+        cout << "4. очистить список\n";
+        cout << "5. сохранить в файл\n";
+        cout << "6. загрузить из файла\n";
+        cout << "0. выход\n";
+        cout << "выбор: ";
+        cin >> choice;
+
+        // проверка корректного ввода
+        while (choice < 0 || choice > 6) {
+            cout << "неверный выбор! введите число от 0 до 6: ";
+            cin >> choice;
+        }
+
+        switch (choice) {
+        case 1: print(cars, size); break;
+        case 2: add(cars, size); break;
+        case 3: del(cars, size); break;
+        case 4: clear(cars, size); break;
+        case 5: save(cars, size); break;
+        case 6: load(cars, size); break;
+        case 0: break;
+        }
+
+    } while (choice != 0);
+
+    delete[] cars;
+    return 0;
+}
